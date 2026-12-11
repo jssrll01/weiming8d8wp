@@ -1,0 +1,44 @@
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes fadeUp { from { opacity: 0; transform: translate3d(0, 14px, 0); } to { opacity: 1; transform: none; } }
+@keyframes fadeDown { from { opacity: 0; transform: translate3d(0, -12px, 0); } to { opacity: 1; transform: none; } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes slideUp { from { transform: translate3d(0, 100%, 0); } to { transform: none; } }
+@keyframes shimmer { to { transform: translateX(100%); } }
+@keyframes ripple { from { transform: scale(0); opacity: 0.35; } to { transform: scale(1); opacity: 0; } }
+@keyframes pulseSoft { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+@keyframes caret { 50% { opacity: 0; } }
+@keyframes stamp {
+  0% { opacity: 0; transform: scale(1.7) rotate(-9deg); }
+  60% { opacity: 1; transform: scale(0.96) rotate(-3deg); }
+  100% { opacity: 1; transform: scale(1) rotate(-3deg); }
+}
+@keyframes sway { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg); } }
+@keyframes shake { 0%, 100% { transform: none; } 25% { transform: translate3d(-6px, 0, 0); } 75% { transform: translate3d(6px, 0, 0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.anim-fade { animation: fadeIn var(--dur-3) var(--ease) both; }
+.anim-up { animation: fadeUp var(--dur-3) var(--ease) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+.anim-scale { animation: scaleIn var(--dur-2) var(--ease) both; }
+.anim-shake { animation: shake 0.32s var(--ease); }
+.anim-spin { animation: spin 0.9s linear infinite; }
+.page-enter { animation: fadeUp var(--dur-3) var(--ease) both; }
+.stagger > * { animation: fadeUp var(--dur-3) var(--ease) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
+
+html[data-motion='reduced'] *,
+html[data-motion='reduced'] *::before,
+html[data-motion='reduced'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
