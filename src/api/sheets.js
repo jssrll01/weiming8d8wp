@@ -120,6 +120,7 @@ export async function getTabs(tabs, { force = false } = {}) {
 export async function appendRow(tab, obj) {
   const r = await call('append', { tab, values: rowValues(tab, obj) });
   const saved = { ...obj, _row: r.row };
+  if (r.weimingId) saved.weimingId = r.weimingId; // the server generates it
   if (tab === 'Users') saved.status = normStatus(saved.status);
   const c = cache.get(tab);
   if (c) c.rows = [...c.rows, saved];
