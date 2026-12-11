@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, Fingerprint, KeyRound, Mail, ShieldCheck } from 'lucide-react';
+import { AlertCircle, KeyRound, Mail, ShieldCheck } from 'lucide-react';
 import AuthShell from '../components/AuthShell.jsx';
 import Button from '../components/Button.jsx';
 import CaptchaField from '../components/Captcha.jsx';
@@ -11,7 +11,6 @@ import { useSettings } from '../context/SettingsContext.jsx';
 import useCaptcha from '../hooks/useCaptcha.js';
 import useShake from '../hooks/useShake.js';
 import { feedback } from '../utils/feedback.js';
-import { toWeiId } from '../utils/id.js';
 import { isEmail, isPassword, isPin } from '../utils/validators.js';
 
 export default function Forgot() {
@@ -22,7 +21,7 @@ export default function Forgot() {
   const cap = useCaptcha();
   const [formRef, shake] = useShake();
   const [step, setStep] = useState(1);
-  const [f, setF] = useState({ email: '', wid: '', pin: '', pin2: '', password: '', password2: '' });
+  const [f, setF] = useState({ email: '', pin: '', pin2: '', password: '', password2: '' });
   const [errs, setErrs] = useState({});
   const [formErr, setFormErr] = useState('');
   const [busy, setBusy] = useState(false);
@@ -41,9 +40,7 @@ export default function Forgot() {
     e.preventDefault();
     if (busy) return;
     const er = {};
-    const wid = toWeiId(f.wid);
     if (!isEmail(f.email)) er.email = t('err.email');
-    if (!wid) er.wid = t('err.weimingId');
     if (!isPin(f.pin)) er.pin = t('err.pin');
     if (!isPin(f.pin2)) er.pin2 = t('err.pin');
     else if (f.pin !== f.pin2) er.pin2 = t('err.pinMatch');
@@ -56,7 +53,7 @@ export default function Forgot() {
     setBusy(true);
     setFormErr('');
     try {
-      await verifyRecovery({ email: f.email.trim(), weimingId: wid, pin: f.pin });
+      await verifyRecovery({ email: f.email.trim(), pin: f.pin });
       feedback.success();
       setStep(2);
     } catch (err) {
@@ -80,7 +77,7 @@ export default function Forgot() {
     setBusy(true);
     setFormErr('');
     try {
-      await resetPassword({ email: f.email.trim(), weimingId: toWeiId(f.wid), pin: f.pin, newPassword: f.password });
+      await resetPassword({ email: f.email.trim(), pin: f.pin, newPassword: f.password });
       feedback.success();
       toast.success(t('auth.forgot.success'));
       nav('/login', { replace: true });
@@ -110,7 +107,6 @@ export default function Forgot() {
         <form key="s1" className="stack stagger" ref={formRef} onSubmit={verify} noValidate style={{ '--gap': 'var(--s-4)' }}>
           {err}
           <TextField label={t('field.email')} icon={Mail} type="email" inputMode="email" autoComplete="email" autoCapitalize="off" placeholder={t('ph.email')} value={f.email} onChange={set('email')} error={errs.email} />
-          <TextField label={t('field.weimingId')} icon={Fingerprint} autoCapitalize="off" autoCorrect="off" spellCheck={false} placeholder={t('ph.weimingId')} value={f.wid} onChange={set('wid')} error={errs.wid} />
           <PinInput label={t('field.pin')} value={f.pin} onChange={set('pin')} error={errs.pin} />
           <PinInput label={t('field.confirmPin')} value={f.pin2} onChange={set('pin2')} error={errs.pin2} />
           <CaptchaField cap={cap} />
