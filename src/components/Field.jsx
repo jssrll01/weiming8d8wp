@@ -235,6 +235,13 @@ export function Select({ label, value, options, onChange, icon: Icon, placeholde
     return () => document.removeEventListener('pointerdown', down);
   }, [open]);
 
+  useEffect(() => {
+    const card = root.current?.closest('.card');
+    if (!card || !open) return undefined;
+    card.classList.add('card--raised');
+    return () => card.classList.remove('card--raised');
+  }, [open]);
+
   const toggle = () => {
     setHi(Math.max(0, options.findIndex((o) => o.value === value)));
     setOpen((o) => !o);

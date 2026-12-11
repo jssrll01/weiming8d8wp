@@ -11,6 +11,8 @@ export function Modal({ open, onClose, title, children, footer, dismissible = tr
   const [mounted, setMounted] = useState(open);
   const [leaving, setLeaving] = useState(false);
   const box = useRef(null);
+  const closeRef = useRef(onClose);
+  closeRef.current = onClose;
 
   useEffect(() => {
     if (open) {
@@ -34,15 +36,15 @@ export function Modal({ open, onClose, title, children, footer, dismissible = tr
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     const key = (e) => {
-      if (e.key === 'Escape' && dismissible) onClose?.();
+      if (e.key === 'Escape' && dismissible) closeRef.current?.();
     };
     window.addEventListener('keydown', key);
-    box.current?.focus();
+    if (!box.current?.contains(document.activeElement)) box.current?.focus();
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener('keydown', key);
     };
-  }, [mounted, dismissible, onClose]);
+  }, [mounted, dismissible]);
 
   if (!mounted) return null;
   return createPortal(
