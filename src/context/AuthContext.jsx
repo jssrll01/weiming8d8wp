@@ -169,12 +169,12 @@ export function AuthProvider({ children }) {
     [startSession]
   );
 
-  const verifyRecovery = useCallback(async ({ email, pin }) => {
+  const verifyRecovery = useCallback(async ({ email, weimingId, pin }) => {
     const key = `recover:${lower(email)}`;
     const lock = getLock(key);
     if (lock) throw new AuthError('locked', { ms: lock });
     const row = await db.getUserByEmail(email, true);
-    const ok = !!row && row.status !== 'deleted' && (await pinOk(row, pin));
+    const ok = !!row && row.status !== 'deleted' && lower(row.weimingId) === lower(weimingId) && (await pinOk(row, pin));
     if (!ok) {
       const a = recordFail(key);
       if (a.locked) throw new AuthError('locked', { ms: a.ms });
@@ -184,8 +184,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   const resetPassword = useCallback(
-    async ({ email, pin, newPassword }) => {
-      const row = await verifyRecovery({ email, pin });
+    async ({ email, weimingId, pin, newPassword }) => {
+      const row = await verifyRecovery({ email, weimingId, pin });
       const passSalt = newSalt();
       const passHash = await hashSecret(newPassword, passSalt);
       await db.updateUser(row.weimingId, { passHash, passSalt });
